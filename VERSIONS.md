@@ -1,0 +1,7 @@
+# Versions
+
+## 2026-11
+
+| Date | Work ID | Scope | Title |
+|---|---|---|---|
+| 2026-11-27 | `fill-mod-101-distributed-training-foundations-solutions` | `mod-101-distributed-training-foundations` | Fill mod-101-distributed-training-foundations module exercise solutions |
