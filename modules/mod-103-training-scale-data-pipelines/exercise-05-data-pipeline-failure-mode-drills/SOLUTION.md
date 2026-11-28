@@ -81,7 +81,7 @@ samples. [^streaming-dataset-format]
 | Scenario | The FSx / Lustre mount hangs (unresponsive) while a job is running. |
 | Trigger | On a lab cluster, unmount the staging mount on one node; on prod, follow the provider's chaos-testing procedure (do **not** unmount prod blindly). |
 | Observed | DataLoader workers on the affected node block on `read()`. GPU utilisation on that node drops to 0 %; other nodes may continue depending on FSDP comms pattern (some will eventually block in all-reduce waiting for the slow rank). |
-| Confirm | `mount | grep <path>` shows stale handle; `nvidia-smi` shows idle GPUs; FSDP collective timeouts in trainer logs. |
+| Confirm | `mount \| grep <path>` shows stale handle; `nvidia-smi` shows idle GPUs; FSDP collective timeouts in trainer logs. |
 | Recovery | 1. Mark the node unhealthy in the launcher (SLURM / Kubernetes). 2. Let elastic torchrun / Kueue respawn or shrink the world. 3. On the replacement node, re-mount, verify, and resume from the last checkpoint (Exercise 02's `StreamingDataLoader.load_state_dict`). |
 | RTO | **≤ 15 min** from first stall to resumed training, dominated by checkpoint load + warm-up. |
 | Detection control | Per-node `nvidia-smi` utilisation alerting below a threshold for ≥ 60 s; FSDP collective timeout → launcher health probe. |
