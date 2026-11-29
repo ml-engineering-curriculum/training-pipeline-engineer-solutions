@@ -160,9 +160,9 @@ read side while still meeting the write-window SLO. Downside: two
 storage systems to operate; checkpoint-to-S3 lifecycle has to be
 explicit.
 
-**When it fits.** The common AI pretraining shape — enormous read set
-+ moderate checkpoint write + long-term S3 retention. This is the
-reference recommendation for most LLM-pretraining budgets.
+**When it fits.** The common AI pretraining shape — enormous read
+set + moderate checkpoint write + long-term S3 retention. This is
+the reference recommendation for most LLM-pretraining budgets.
 
 ### 2.4 Worked recommendation (template)
 
