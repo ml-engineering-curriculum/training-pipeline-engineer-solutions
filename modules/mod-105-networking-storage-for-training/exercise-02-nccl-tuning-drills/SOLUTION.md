@@ -69,6 +69,11 @@ actually picks.[^nccl-tests]
 set -euo pipefail
 
 export NCCL_DEBUG=INFO
+# TUNING is the subsystem that emits per-collective Algo/Proto selection
+# lines; without it in NCCL_DEBUG_SUBSYS the sweep cannot verify which
+# algorithm NCCL actually ran. Include INIT and ENV to retain the
+# bootstrap/env dumps used for rail- and version-pinning evidence.
+export NCCL_DEBUG_SUBSYS=INIT,ENV,TUNING
 export NCCL_DEBUG_FILE=./nccl_baseline.%h.%p.log
 
 NODES=${NODES:-2}
@@ -109,6 +114,9 @@ headline metrics.[^nccl-perf]
 set -euo pipefail
 
 export NCCL_DEBUG=INFO
+# TUNING must be in NCCL_DEBUG_SUBSYS to see the per-collective
+# `Algo = ... / Proto = ...` lines used to confirm the override.
+export NCCL_DEBUG_SUBSYS=INIT,ENV,TUNING
 
 SIZES=(16K 1M 128M 1G)
 
@@ -202,7 +210,10 @@ items to pull from the log of a baseline run:
 - `NCCL INFO Algo = ...` / `Proto = ...` lines (version-dependent) —
   which algorithm it actually ran at each message size. If this
   disagrees with the `NCCL_ALGO` env override, a tuning table is still
-  winning.
+  winning. These lines come from the `TUNING` subsystem; if
+  `NCCL_DEBUG_SUBSYS` is left at its default (`INIT,BOOTSTRAP,ENV`)
+  they will not appear and the override cannot be audited — the drill
+  scripts above include `TUNING` for exactly this reason.[^nccl-env]
 - `NCCL INFO ... IB HCA(s) used` — confirms which HCAs on each rank the
   job is using; this is the ground truth for rail alignment.
 - Any `WARN` line — treat as blocking. The drill's write-up must
@@ -223,7 +234,11 @@ items to pull from the log of a baseline run:
    algorithm chose tree (check the log) or `β` is wrong (check the HCA).
 3. **Confirm the algorithm override took effect.** When the learner
    sets `NCCL_ALGO=Tree` at a size where NCCL would have picked Ring,
-   the `NCCL_DEBUG=INFO` output must show `Algo = Tree`. If it still
+   the `NCCL_DEBUG=INFO` output must show `Algo = Tree`. The sweep
+   scripts enable `NCCL_DEBUG_SUBSYS=INIT,ENV,TUNING` so this line
+   actually appears; if the learner reruns with a site logging profile
+   that drops `TUNING` from the subsys filter, the override evidence
+   disappears even though the override itself worked. If it still
    says `Ring`, the override syntax is wrong (common cause: spelling or
    version).
 4. **Check that `-c` (correctness) runs clean at least once.** Run

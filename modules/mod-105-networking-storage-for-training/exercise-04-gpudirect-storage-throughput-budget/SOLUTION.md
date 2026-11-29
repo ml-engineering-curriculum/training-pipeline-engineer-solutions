@@ -184,12 +184,20 @@ Decide by the following rule set:
    whether it needs to pass through host DRAM. In a non-GDS path, every
    byte is copied: NIC → host RAM → PCIe → GPU, and the reverse on
    write. That consumes host memory bandwidth *per byte transferred*.
-2. **Compute the host memory bandwidth tax.** The host DRAM bandwidth
-   of a modern dual-socket training node is bounded (typically a
-   handful of hundreds of GB/s combined). If `R_read + R_write +
-   anything-else-on-host` exceeds a comfortable fraction of that
-   (~30–40 %), host-staged I/O becomes a competing load with training
-   state movement and starts stealing from training throughput.
+2. **Compute the host memory bandwidth tax — per node.** `R_read` and
+   `R_write` above are job-wide aggregates; host DRAM is a per-node
+   resource, so the comparison has to be done per node. For a job on
+   `N_node` nodes, the per-node host-staged demand is
+   `(R_read + R_write) / N_node + anything-else-on-host`. Compare that
+   against the DRAM bandwidth of **one** dual-socket training node
+   (typically a few hundred GB/s combined). If the per-node demand
+   exceeds a comfortable fraction of per-node DRAM (~30–40 %),
+   host-staged I/O becomes a competing load with training state
+   movement and starts stealing from training throughput. Example:
+   the 625 GiB/s vision workload above, spread across 16 eight-GPU
+   nodes, lands at ~39 GiB/s per node on the read path alone — well
+   under per-node DRAM, so the tax is small; the same aggregate on 2
+   nodes would be ~313 GiB/s per node and absolutely require GDS.
 3. **Compute the CPU core tax.** Host-staged RDMA costs real CPU cycles
    because the kernel driver mediates the copy. In a node whose CPUs
    are already busy running data loaders (decode, resize, augmentation)

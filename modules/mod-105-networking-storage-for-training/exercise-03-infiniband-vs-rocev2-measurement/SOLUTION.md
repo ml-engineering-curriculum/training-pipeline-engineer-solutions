@@ -118,9 +118,23 @@ results is forbidden:
    typically shows up.
 4. **Error and retransmit counters.** For IB: `ibqueryerrors` /
    `perfquery` counters (`SymbolErrorCounter`, `LinkErrorRecoveryCounter`,
-   etc.).[^ibtools] For RoCE: NIC + switch counters (`rx_pause`,
-   `tx_pause`, `ecn_marked_packets`, `out_of_sequence`,
-   `qp_rnr_retries`). These must be zero (or stable) during the run.
+   etc.).[^ibtools] For RoCE, split the counters into two groups so a
+   working DCQCN fabric is not mistaken for a broken one:
+   - **Hard errors / retransmits (must be zero or stable during the
+     run):** `out_of_sequence`, `qp_rnr_retries`, and any CRC / symbol-
+     error counter exposed by the NIC or switch. Non-zero deltas here
+     mean the fabric is dropping or corrupting frames and the
+     comparison is invalid.
+   - **Congestion-control activity (expected to move under load, not
+     an error):** `ecn_marked_packets` and the `rx_pause` / `tx_pause`
+     pair. ECN marking is the normal feedback path DCQCN uses to
+     throttle senders, so a correctly operating lossless RoCEv2 fabric
+     *will* increment `ecn_marked_packets` during the background-load
+     measurement.[^dcqcn] Record the rate; treat it as a fault signal
+     only if PFC pauses persist at the switch queue level (a
+     "storm" — see validation §3.3) or if `ecn_marked_packets` is zero
+     on a fabric that is also dropping throughput, which usually
+     indicates ECN is not actually configured end-to-end.
 5. **Operability notes (qualitative).** How many knobs each fabric
    requires to come up cleanly; what the error looks like when one HCA
    fails. Record literally — no fluff.
@@ -150,10 +164,16 @@ Error counters <clean/dirty>      <clean/dirty>
 
 Interpret the completed table, **in order**:
 
-1. **Are both fabrics clean?** If either side has non-zero recoverable
-   error counters or PFC pauses during the measurement, you are
-   comparing a broken fabric to a working one and the result is not
-   usable. Fix first, measure second.
+1. **Are both fabrics clean?** "Clean" means the hard-error counters
+   from §2.3 (`SymbolErrorCounter` / `LinkErrorRecoveryCounter` on IB;
+   `out_of_sequence` / `qp_rnr_retries` / CRC on RoCE) have zero or
+   stable deltas across the measurement window. Congestion-control
+   activity — ECN marks, bounded PFC pauses within the configured
+   threshold — is *expected* on a correctly tuned RoCEv2 fabric under
+   load and does not fail this check.[^dcqcn] What does fail it: a PFC
+   pause storm (persistent pauses at switch queue level), or
+   `ecn_marked_packets` climbing with throughput visibly collapsing,
+   which indicates the CC loop is not actually throttling the senders.
 2. **Does the small-message latency gap matter for the workload?** For
    training workloads dominated by large collectives (dense foundation
    model training), the small-message regime is almost irrelevant. For
