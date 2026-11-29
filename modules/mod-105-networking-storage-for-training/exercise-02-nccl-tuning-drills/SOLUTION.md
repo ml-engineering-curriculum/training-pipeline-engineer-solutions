@@ -71,9 +71,10 @@ set -euo pipefail
 export NCCL_DEBUG=INFO
 # TUNING is the subsystem that emits per-collective Algo/Proto selection
 # lines; without it in NCCL_DEBUG_SUBSYS the sweep cannot verify which
-# algorithm NCCL actually ran. Include INIT and ENV to retain the
-# bootstrap/env dumps used for rail- and version-pinning evidence.
-export NCCL_DEBUG_SUBSYS=INIT,ENV,TUNING
+# algorithm NCCL actually ran. Keep the NCCL default filter
+# (INIT,BOOTSTRAP,ENV) and add TUNING on top so bootstrap/env dumps are
+# still available for rail- and version-pinning evidence.
+export NCCL_DEBUG_SUBSYS=INIT,BOOTSTRAP,ENV,TUNING
 export NCCL_DEBUG_FILE=./nccl_baseline.%h.%p.log
 
 NODES=${NODES:-2}
@@ -115,8 +116,10 @@ set -euo pipefail
 
 export NCCL_DEBUG=INFO
 # TUNING must be in NCCL_DEBUG_SUBSYS to see the per-collective
-# `Algo = ... / Proto = ...` lines used to confirm the override.
-export NCCL_DEBUG_SUBSYS=INIT,ENV,TUNING
+# `Algo = ... / Proto = ...` lines used to confirm the override;
+# NCCL's default filter (INIT,BOOTSTRAP,ENV) drops them. Keep the
+# default entries and add TUNING on top.
+export NCCL_DEBUG_SUBSYS=INIT,BOOTSTRAP,ENV,TUNING
 
 SIZES=(16K 1M 128M 1G)
 
@@ -213,7 +216,8 @@ items to pull from the log of a baseline run:
   winning. These lines come from the `TUNING` subsystem; if
   `NCCL_DEBUG_SUBSYS` is left at its default (`INIT,BOOTSTRAP,ENV`)
   they will not appear and the override cannot be audited — the drill
-  scripts above include `TUNING` for exactly this reason.[^nccl-env]
+  scripts above set `NCCL_DEBUG_SUBSYS=INIT,BOOTSTRAP,ENV,TUNING`
+  (the default entries plus `TUNING`) for exactly this reason.[^nccl-env]
 - `NCCL INFO ... IB HCA(s) used` — confirms which HCAs on each rank the
   job is using; this is the ground truth for rail alignment.
 - Any `WARN` line — treat as blocking. The drill's write-up must
@@ -232,15 +236,16 @@ items to pull from the log of a baseline run:
    matches the `T ≈ β · 2(P − 1)/P · n` prediction from mod-101
    exercise-03 to within ~20 %. A larger gap means either the
    algorithm chose tree (check the log) or `β` is wrong (check the HCA).
-3. **Confirm the algorithm override took effect.** When the learner
-   sets `NCCL_ALGO=Tree` at a size where NCCL would have picked Ring,
-   the `NCCL_DEBUG=INFO` output must show `Algo = Tree`. The sweep
-   scripts enable `NCCL_DEBUG_SUBSYS=INIT,ENV,TUNING` so this line
-   actually appears; if the learner reruns with a site logging profile
-   that drops `TUNING` from the subsys filter, the override evidence
-   disappears even though the override itself worked. If it still
-   says `Ring`, the override syntax is wrong (common cause: spelling or
-   version).
+3. **Confirm the algorithm override took effect.** When `sweep_algo.sh`
+   runs the `algo=Tree` iteration at a size where NCCL would otherwise
+   have picked `Ring`, the per-collective log line must show `Algo =
+   Tree`. That line only appears because `sweep_algo.sh` exports
+   `NCCL_DEBUG_SUBSYS=INIT,BOOTSTRAP,ENV,TUNING` — NCCL's default filter
+   is `INIT,BOOTSTRAP,ENV` and emits no `TUNING` output, so any run
+   without `TUNING` in the subsys filter will silently fail to produce
+   the override evidence even when the override itself worked. If the
+   log still says `Algo = Ring` with `TUNING` enabled, the override
+   syntax is wrong (common cause: spelling or version).
 4. **Check that `-c` (correctness) runs clean at least once.** Run
    `all_reduce_perf -c 1 -b 1G -e 1G` and verify no correctness
    mismatches. A silent correctness failure invalidates the entire
