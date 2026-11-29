@@ -323,12 +323,12 @@ Grading: 1 point per row; 8+/10 = pass.
   submission).[^kueue-workloads]
 - Kubeflow Training Operator (alternative K8s backend).[^kubeflow-training]
 
-[^torchx-overview]: PyTorch, "TorchX" — https://pytorch.org/torchx/latest/
-[^torchx-specs]: PyTorch, "torchx.specs" — https://pytorch.org/torchx/latest/specs.html
-[^torchx-macros]: PyTorch, "torchx.specs.macros" — https://pytorch.org/torchx/latest/specs.html#torchx.specs.macros
-[^torchx-slurm]: PyTorch, "Slurm scheduler" — https://pytorch.org/torchx/latest/schedulers/slurm.html
-[^torchx-k8s]: PyTorch, "Kubernetes scheduler" — https://pytorch.org/torchx/latest/schedulers/kubernetes.html
-[^torchx-cli]: PyTorch, "TorchX CLI" — https://pytorch.org/torchx/latest/quickstart.html
+[^torchx-overview]: PyTorch, "TorchX" — https://meta-pytorch.org/torchx/latest/
+[^torchx-specs]: PyTorch, "torchx.specs" — https://meta-pytorch.org/torchx/latest/specs.html
+[^torchx-macros]: PyTorch, "torchx.specs.macros" — https://meta-pytorch.org/torchx/latest/specs.html
+[^torchx-slurm]: PyTorch, "Slurm scheduler" — https://meta-pytorch.org/torchx/latest/schedulers/slurm.html
+[^torchx-k8s]: PyTorch, "Kubernetes scheduler" — https://meta-pytorch.org/torchx/latest/schedulers/kubernetes.html
+[^torchx-cli]: PyTorch, "TorchX CLI" — https://meta-pytorch.org/torchx/latest/quickstart.html
 [^torchrun]: PyTorch, `torchrun` / Elastic Launch — https://pytorch.org/docs/stable/elastic/run.html
 [^kueue-workloads]: Kubernetes-SIGs, Kueue supported workloads — https://kueue.sigs.k8s.io/docs/tasks/run/
 [^kubeflow-training]: Kubeflow, "Training Operator" — https://www.kubeflow.org/docs/components/training/
