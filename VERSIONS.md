@@ -6,3 +6,4 @@
 |---|---|---|---|
 | 2026-11-28 | `fill-mod-102-training-frameworks-deep-dive-solutions` | `mod-102-training-frameworks-deep-dive` | Fill mod-102-training-frameworks-deep-dive module exercise solutions |
 | 2026-11-27 | `fill-mod-101-distributed-training-foundations-solutions` | `mod-101-distributed-training-foundations` | Fill mod-101-distributed-training-foundations module exercise solutions |
+| 2026-11-28 | `fill-mod-104-cluster-orchestration-for-training-solutions` | `mod-104-cluster-orchestration-for-training` | Fill mod-104-cluster-orchestration-for-training module exercise solutions |
