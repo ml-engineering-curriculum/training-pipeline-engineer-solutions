@@ -1,5 +1,12 @@
 # Versions
 
+## 2026-12
+
+| Date | Work ID | Scope | Title |
+|---|---|---|---|
+| 2026-12-02 | `fill-mod-110-training-platform-architecture-and-leadership-solutions` | `mod-110-training-platform-architecture-and-leadership` | Fill mod-110-training-platform-architecture-and-leadership module exercise solutions |
+
+
 ## 2026-11
 
 | Date | Work ID | Scope | Title |
