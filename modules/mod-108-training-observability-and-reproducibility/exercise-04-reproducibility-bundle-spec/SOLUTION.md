@@ -318,11 +318,23 @@ Usage (from the trainer):
 
     from repro_bundle import emit_bundle, verify_at_emit
 
-    # Every rank must enter emit_bundle(): it calls dist.gather_object()
-    # internally. Only rank 0 returns the bundle dict and writes to
-    # `output_uri`; nonzero ranks return None once the gather completes.
+    # emit_bundle MUST be called on EVERY rank (do NOT guard it with
+    # `if rank == 0`): it calls dist.gather_object() internally to
+    # collect per-rank hardware slices, so rank-0-only invocation
+    # deadlocks rank 0 on the gather. Rank 0 writes the bundle JSON to
+    # `output_uri` and returns the full dict; nonzero ranks return an
+    # empty dict once they've contributed their slice.
     uri = f"s3://runs/{run_id}/bundle.json"
-    emit_bundle(run_id, uri, tier="loss_curve", config_path="...")
+    emit_bundle(
+        run_id,
+        uri,
+        tier="loss_curve",
+        config_path="configs/train.yaml",
+        dataset_manifest_path="s3://data/manifest.json",
+        tokenizer_path="s3://tokenizers/gpt2.model",
+    )
+    # verify_at_emit re-reads the written bundle, so only rank 0 (the
+    # writer) needs to call it.
     if rank == 0:
         verify_at_emit(uri)
 
