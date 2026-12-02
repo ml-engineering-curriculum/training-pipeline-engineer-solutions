@@ -731,8 +731,8 @@ reproduce the chapter-1 `1.39e23` to within 1%.
   and MoE active-parameter conversion all move the numbers; the
   report should name at least one and quantify the swing.
 - **Forgetting that `2NT` is *forward-only*.** `6ND` counts forward
-  + backward (two + four); inference is forward-only, hence the `2`.
-  Writing `6NT` for inference is a 3× overcount.
+  and backward (two plus four); inference is forward-only, hence the
+  `2`. Writing `6NT` for inference is a 3× overcount.
 - **Treating the comparison recommendation as a recipe decision.** The
   comparison is a *starting point* for chapters 2–7's cost arithmetic.
   A `T/D` ratio that says "inference-optimal" does not commit the

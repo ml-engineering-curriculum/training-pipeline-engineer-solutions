@@ -940,6 +940,3 @@ explicitly labelled.
   pricing/reserved-instances/.
 - AWS Capacity Blocks for ML — https://aws.amazon.com/ec2/
   capacityblocks/.
-
-[^chinchilla]: Hoffmann et al., *Training Compute-Optimal Large Language Models* — https://arxiv.org/abs/2203.15556
-[^llama3]: Grattafiori et al., *The Llama 3 Herd of Models* — https://arxiv.org/abs/2407.21783
