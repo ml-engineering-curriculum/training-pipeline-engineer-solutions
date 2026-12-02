@@ -210,9 +210,20 @@ The design must say **what is explicitly out of scope** and why:
                       |  slurmdbd  |     |  Kueue      |
                       +------+-----+     +------+------+
                              |                  |
-             +---------------v------------------v-----------------+
-             |                 128× GPU nodes                     |
-             |   (SLURM compute nodes = kubelets; 400 Gb RDMA)    |
+                   +---------v----------+ +-----v--------------+
+                   |  64× GPU nodes     | |  64× GPU nodes     |
+                   |  owner=slurm       | |  owner=k8s         |
+                   |  (slurmd only;     | |  (kubelet only;    |
+                   |   no kubelet)      | |   slurmd absent)   |
+                   |  400 Gb RDMA       | |  400 Gb RDMA       |
+                   +---------+----------+ +-----+--------------+
+                             |                  |
+                             +--------+---------+
+                                      | (static partition — see §2.9;
+                                      |  pool moves require drain +
+                                      |  label flip, not auto-balance)
+             +------------------------v---------------------------+
+             |                   Shared services                  |
              +---+---------------------+---------------------+----+
                  |                     |                     |
          +-------v-------+     +-------v-------+     +------ v------+
@@ -227,6 +238,17 @@ The design must say **what is explicitly out of scope** and why:
          |   bucket)     |     |  dashboards   |<-----------+
          +---------------+     +---------------+
 ```
+
+The two GPU pools are disjoint on purpose: a given GPU node runs
+either slurmd or kubelet, never both. Without that boundary the two
+schedulers' node-local views of free GPUs would drift and
+double-allocate, breaking the tenant quotas and preemption contract
+in §2.3. The pool split is expressed as a node label (`owner=slurm`
+/ `owner=k8s`); re-balancing between pools is an operator action
+(drain → relabel → restart the other scheduler's agent), not an
+auto-balancer. §2.9 covers the trade-off and what it would take to
+share a single node between both schedulers (an external
+resource-ownership broker — explicitly out of scope).
 
 ### 2.9 Decision rationale
 
