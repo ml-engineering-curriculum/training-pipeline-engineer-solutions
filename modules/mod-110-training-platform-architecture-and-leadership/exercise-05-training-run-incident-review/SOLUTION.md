@@ -19,10 +19,10 @@ A good review has two jobs:
 
 The template and tone follow the widely published public literature
 on blameless post-mortems — Google's SRE Book is the most-cited
-public anchor and is the one this solution references.[^sre-pm][^sre-oncall]
+public anchor and is the one this solution references.[^sre-pm] [^sre-oncall]
 Where the incident touches training-platform governance, the
 review anchors to OWASP ML Top 10, MITRE ATLAS, and NIST AI
-RMF.[^owasp-ml][^atlas][^nist-rmf]
+RMF.[^owasp-ml] [^atlas] [^nist-rmf]
 
 This solution gives:
 
@@ -248,7 +248,8 @@ Numbered. Each item is a system state.
 4. **NCCL watchdog timeout defaulted to 30 minutes.** The
    trainer's effective watchdog window was long enough that the
    job wasted ~15 minutes of GPU-time before it even realized it
-   was wedged.[^nccl-ref]
+   was wedged — see NVIDIA NCCL
+   <https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/index.html>.
 5. **No fast-path escalation from storage SRE to incident
    commander.** Storage SRE joined by secondary alert, not by
    explicit paging from the IC. Added 3 minutes to correlation.
@@ -258,7 +259,8 @@ Numbered. Each item is a system state.
 - Class-3 pre-flight was followed rigorously; no premature
   restart destroyed diagnostic state.
 - DCP async save meant the restart cost was bounded to the
-  checkpoint cadence, not the full job.[^dcp-ref]
+  checkpoint cadence, not the full job — see PyTorch DCP
+  <https://pytorch.org/docs/stable/distributed.checkpoint.html>.
 - The "do not kill `<beta>`'s listing job" decision was discussed
   and logged in-channel, not made by one person off-channel.
 
@@ -389,7 +391,7 @@ Hand this to whoever runs the review meeting.
    from memory.
 5. **Governance mapping is honest.** If no OWASP ML / ATLAS / NIST
    AI RMF entry was engaged, say so explicitly rather than invent
-   one.[^owasp-ml][^atlas][^nist-rmf]
+   one.[^owasp-ml] [^atlas] [^nist-rmf]
 6. **30 / 60 / 90 follow-up.** At 30 days, re-open §10 and
    confirm the "due 2026-11-30" items are landed. At 60 and 90
    days, repeat for the longer-dated items.
@@ -410,7 +412,7 @@ Score each row 0 / 1 / 2.
 | Contributing causes | One "root cause" | Multiple numbered contributing causes, blameless tone | Each cause names the surface it lives on |
 | Lucky section | Omitted | At least one near-miss named | Near-miss becomes a table-top action item |
 | Action items | Vague; no owners | Owner + due + ticket per item | Typed (prevent / detect / mitigate / document); traced to §6 |
-| Governance mapping | Ignored, or hand-waved | Short honest paragraph | Each anchor's engagement explicitly reasoned[^owasp-ml][^atlas][^nist-rmf] |
+| Governance mapping | Ignored, or hand-waved | Short honest paragraph | Each anchor's engagement explicitly reasoned[^owasp-ml] [^atlas] [^nist-rmf] |
 | Blameless tone | Names individuals as causes | Names system state, not individuals | Facilitator ≠ IC; prompts in §2.3 followed |
 
 Pass bar: ≥ 14 / 20, no 0 in Contributing causes, Action items, or
@@ -442,7 +444,7 @@ Blameless tone.
   skip it have a pattern of re-incurring near-misses.
 - **Over-mapping governance.** Not every outage is an OWASP ML or
   ATLAS event. Pretending it is a governance incident when it is
-  not dilutes the frameworks and desensitises future reviewers.[^atlas][^owasp-ml]
+  not dilutes the frameworks and desensitises future reviewers.[^atlas] [^owasp-ml]
 - **Under-mapping governance.** Equally bad: training-artefact
   tampering or cross-tenant data access incidents **are**
   governance events; omitting NIST AI RMF `Manage` from §11 is a
@@ -503,5 +505,3 @@ Cross-references inside this track:
 [^owasp-ml]: OWASP ML Security Top 10 — <https://owasp.org/www-project-machine-learning-security-top-10/>
 [^atlas]: MITRE ATLAS — <https://atlas.mitre.org/>
 [^nist-rmf]: NIST AI RMF — <https://www.nist.gov/itl/ai-risk-management-framework>
-[^nccl-ref]: NVIDIA NCCL — <https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/index.html>
-[^dcp-ref]: PyTorch Distributed Checkpoint — <https://pytorch.org/docs/stable/distributed.checkpoint.html>

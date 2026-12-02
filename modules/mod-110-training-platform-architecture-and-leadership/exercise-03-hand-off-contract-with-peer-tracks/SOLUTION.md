@@ -32,9 +32,9 @@ The contract anchors governance concerns in the three named
 frameworks:
 
 - **Artefact integrity** at the boundary — NIST AI RMF `Manage` and
-  MITRE ATLAS model-supply-chain TTPs.[^nist-rmf][^atlas]
+  MITRE ATLAS model-supply-chain TTPs.[^nist-rmf] [^atlas]
 - **Training-data provenance** — OWASP ML Top 10 data-poisoning
-  classes and NIST AI RMF `Map` on provenance.[^owasp-ml][^nist-rmf]
+  classes and NIST AI RMF `Map` on provenance.[^owasp-ml] [^nist-rmf]
 
 ---
 
@@ -140,13 +140,13 @@ This contract specifies what crosses the fence.
 ## 3. Schemas and manifests
 
 - `MANIFEST.json` schema: see `schemas/model-manifest.v1.json`.
-- `safetensors` as published by the project.[^safetensors]
+- `safetensors` as published by the project — <https://github.com/huggingface/safetensors>.
 - Eval-card schema: `schemas/eval-card.v1.json`.
 
 ## 4. Operational SLOs
 
 - **Availability** of the S3 prefix: tracks AWS S3 standard
-  availability.[^s3-sla]
+  availability — <https://aws.amazon.com/s3/sla/>.
 - **Freshness.** When a training run reaches "ready for serving"
   state, the full artefact set is published within 2 hours.
 - **Integrity.** 100 % of published artefacts pass the manifest
@@ -197,7 +197,7 @@ channel's bot posts `publish` events.
 ## 8. Security / governance
 
 - **Artefact integrity.** Covers NIST AI RMF `Manage` on training
-  artefacts and MITRE ATLAS model-file-tampering TTPs.[^nist-rmf][^atlas]
+  artefacts and MITRE ATLAS model-file-tampering TTPs.[^nist-rmf] [^atlas]
   Implementation: signed `MANIFEST.json`; S3 object lock on the
   weights prefix.
 - **Training-data provenance.** The eval card links back to the
@@ -247,7 +247,7 @@ The §7 failure table is reversed: the training-platform is the
 **consumer** calling out schema drift, missing shards, or lineage
 regressions. The §8 governance mapping focuses on **OWASP ML
 data-poisoning**, **NIST AI RMF `Map` on provenance**, and **ATLAS
-TTPs for dataset tampering**.[^owasp-ml][^nist-rmf][^atlas]
+TTPs for dataset tampering**.[^owasp-ml] [^nist-rmf] [^atlas]
 
 ### 2.4 Decision rationale
 
@@ -294,7 +294,7 @@ TTPs for dataset tampering**.[^owasp-ml][^nist-rmf][^atlas]
    today. If they do not, they are open items with a date.
 5. **Governance check.** Security review confirms the OWASP ML /
    ATLAS / NIST AI RMF mapping in §8 is real and not
-   hand-waved.[^owasp-ml][^atlas][^nist-rmf]
+   hand-waved.[^owasp-ml] [^atlas] [^nist-rmf]
 6. **Quarterly review.** On the review cadence date, both sides
    open the file and confirm each row still reflects reality.
 
@@ -313,7 +313,7 @@ Score each row 0 / 1 / 2.
 | Change policy | "Email the other team" | Minor / major bump rules, dual-publish window, deprecation window | Breaking changes also require a linked RFC |
 | Observability | "They'll call us" | Producer + consumer metrics listed; shared channel named | Metrics exist; alerts configured |
 | Failure table | Generic "may have issues" | Symptom × cause × fix owner × comms owner | Covers every artefact in §2 |
-| Governance | "Security team approves" | OWASP ML / ATLAS / NIST AI RMF entries mapped to the boundary[^owasp-ml][^atlas][^nist-rmf] | Also names the control that covers each |
+| Governance | "Security team approves" | OWASP ML / ATLAS / NIST AI RMF entries mapped to the boundary[^owasp-ml] [^atlas] [^nist-rmf] | Also names the control that covers each |
 | Non-goals | Omitted | Named with alternate owner | Enforced in §7 (nothing in §7 falls outside the goals) |
 | Operability | Document that is never re-opened | Quarterly review scheduled | Both on-call leads can tell its date from memory |
 
@@ -335,7 +335,7 @@ Non-goals.
   date.
 - **No integrity hash at the boundary.** The default failure mode
   of file-based hand-offs is silent corruption. ATLAS and NIST AI
-  RMF both call this out explicitly.[^atlas][^nist-rmf]
+  RMF both call this out explicitly.[^atlas] [^nist-rmf]
 - **No deprecation window.** When the producer deletes an old
   version, the consumer's rollback breaks. 90 days is the usual
   minimum.
@@ -378,5 +378,3 @@ Cross-references inside this track:
 [^owasp-ml]: OWASP ML Security Top 10 — <https://owasp.org/www-project-machine-learning-security-top-10/>
 [^atlas]: MITRE ATLAS — <https://atlas.mitre.org/>
 [^nist-rmf]: NIST AI RMF — <https://www.nist.gov/itl/ai-risk-management-framework>
-[^safetensors]: `safetensors` — <https://github.com/huggingface/safetensors>
-[^s3-sla]: Amazon S3 SLA — <https://aws.amazon.com/s3/sla/>

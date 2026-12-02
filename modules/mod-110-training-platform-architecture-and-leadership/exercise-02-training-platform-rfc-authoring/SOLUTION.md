@@ -26,9 +26,9 @@ This solution gives:
 
 The RFC template is inspired by widely adopted public conventions —
 Python PEPs, Rust RFCs, Kubernetes KEPs — and is *not* a verbatim
-copy of any one of them.[^pep1][^rust-rfc][^keps] Where the exercise
+copy of any one of them.[^pep1] [^rust-rfc] [^keps] Where the exercise
 touches security, it anchors to OWASP ML Top 10, MITRE ATLAS, and
-NIST AI RMF.[^owasp-ml][^atlas][^nist-rmf]
+NIST AI RMF.[^owasp-ml] [^atlas] [^nist-rmf]
 
 ---
 
@@ -206,7 +206,7 @@ glue is removed from the supported path.
 - The current ad-hoc checkpoint-to-S3 upload has no integrity-hash
   requirement, which is a gap against NIST AI RMF `Manage` on
   training-artefact integrity and ATLAS checkpoint-tampering
-  techniques.[^nist-rmf][^atlas]
+  techniques.[^nist-rmf] [^atlas]
 
 ## Goals
 
@@ -287,7 +287,7 @@ the lifecycle-to-S3 hook so tenant code does not have to.
 - **Security review.** Closes the checkpoint-integrity gap against
   OWASP ML Top 10 (training-time tampering), MITRE ATLAS
   model-file-tampering TTPs, and NIST AI RMF `Manage` on training
-  artefacts.[^owasp-ml][^atlas][^nist-rmf]
+  artefacts.[^owasp-ml] [^atlas] [^nist-rmf]
 - **Documentation / on-call.** `mod-106` exercise-03 class-3 and
   class-5 playbooks updated to mention the new manifest format;
   one on-call walkthrough scheduled.
@@ -315,7 +315,7 @@ the lifecycle-to-S3 hook so tenant code does not have to.
 | S3 PUT volume increases cost unexpectedly | M | M | Retention cap; monthly cost review | finance liaison |
 | Hash-mismatch alert fires without a tamper event (false positive) | M | L | Investigate every alert; retune threshold; document in playbook | on-call |
 | Legacy code path left in production after Phase 3 | L | H | Hard removal in Phase 4; CI check for `torch.save` in production runs | platform |
-| ATLAS model-tampering TTP in scope but not fully closed | M | H | Integrity hash is a detection, not a prevention; pair with S3 object lock; track as residual in NIST AI RMF `Manage` surface[^atlas][^nist-rmf] | security-review |
+| ATLAS model-tampering TTP in scope but not fully closed | M | H | Integrity hash is a detection, not a prevention; pair with S3 object lock; track as residual in NIST AI RMF `Manage` surface[^atlas] [^nist-rmf] | security-review |
 
 ## Roll-out and rollback plan
 
@@ -370,7 +370,7 @@ the lifecycle-to-S3 hook so tenant code does not have to.
   write one block per surface pre-maps the review to the owners.
 - **Governance anchors are named by TTP / function, not vague
   "security".** OWASP ML, ATLAS, and NIST AI RMF are the frames
-  security teams actually review against.[^owasp-ml][^atlas][^nist-rmf]
+  security teams actually review against.[^owasp-ml] [^atlas] [^nist-rmf]
 - **Phased roll-out with rollback column.** Any RFC that cannot
   state how to roll back is not ready; forcing the column makes
   the author write it.
@@ -392,7 +392,7 @@ the lifecycle-to-S3 hook so tenant code does not have to.
    not fit, the alternatives section is under-researched.
 4. **Risks reviewed.** Security review confirms every governance
    anchor in §Risks is a real entry in OWASP ML / ATLAS / NIST AI
-   RMF.[^owasp-ml][^atlas][^nist-rmf]
+   RMF.[^owasp-ml] [^atlas] [^nist-rmf]
 5. **Roll-out dry-run.** Walk the phases out loud with the on-call
    lead and the first tenant lead. Each phase's rollback must be
    an operation the on-call can actually perform.
@@ -413,7 +413,7 @@ Score each row 0 / 1 / 2.
 | Reference-level spec | High-level only | New / changed interfaces, config, defaults, migration | Also pinned versions and feature-flag plan |
 | Impact surfaces | Generic "teams affected" | One block per surface with owner | Also quantifies cost / traffic / capacity impact |
 | Alternatives | None or trivial | Two alternatives with pros / cons / reason-not-chosen | Includes "do nothing" with the cost of inaction |
-| Risks table | Vague "may have risks" | Risk × L × I × mitigation × owner | Governance anchors (OWASP ML / ATLAS / NIST RMF) mapped to risks[^owasp-ml][^atlas][^nist-rmf] |
+| Risks table | Vague "may have risks" | Risk × L × I × mitigation × owner | Governance anchors (OWASP ML / ATLAS / NIST RMF) mapped to risks[^owasp-ml] [^atlas] [^nist-rmf] |
 | Roll-out / rollback | Big-bang or missing | Phases with exit + rollback per phase | Each phase has a measurable gate |
 | Open questions | Hidden in prose | Numbered with owner + date | Every open question has a decision-latest date before phase 1 |
 | Reviewability | Written to the author's taste | Follows the template | A non-team reader can act on it in <15 min |

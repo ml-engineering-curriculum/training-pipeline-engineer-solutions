@@ -23,7 +23,7 @@ This solution gives:
 
 The document must tie back to three governance anchors when either
 option touches data residency, artefact integrity, or allocation
-fairness:[^owasp-ml][^atlas][^nist-rmf]
+fairness:[^owasp-ml] [^atlas] [^nist-rmf]
 
 - **Data residency / tenancy.** Where does training data sit when
   the managed service runs, and who else can access it? OWASP ML
@@ -107,7 +107,7 @@ assumptions:
 | 3. Data path control | 1× | 2 | Datasets stay in our per-tenant S3 and hot tier (`mod-105` ex-05) | 1 | Datasets must be mirrored to the service's region/account; depends on service model |
 | 4. Observability depth | 1× | 2 | DCGM + Prometheus + our dashboards (`mod-108` ex-01) see everything | 1 | Limited to what the service exposes via its metrics / logs API |
 | 5. Exit cost | 1× | 2 | On-prem is the baseline; no exit cost | 0 | Egress + rework to re-adopt on-prem could exceed a quarter; data gravity in the service's region |
-| 6. Governance posture | 1× | 1 | Full control, but control also means we own every OWASP ML / ATLAS / NIST AI RMF surface[^owasp-ml][^atlas][^nist-rmf] | 1 | Managed provider's SOC2 / DPA covers some surfaces; data-poisoning surface shifts but doesn't vanish |
+| 6. Governance posture | 1× | 1 | Full control, but control also means we own every OWASP ML / ATLAS / NIST AI RMF surface[^owasp-ml] [^atlas] [^nist-rmf] | 1 | Managed provider's SOC2 / DPA covers some surfaces; data-poisoning surface shifts but doesn't vanish |
 | **Weighted total** | | **12 / 16** | | **7 / 16** | |
 
 Decision: **build** — the weighted gap is 5 points, above the
@@ -219,7 +219,7 @@ one answer.
    sound.
 6. **Governance anchors.** OWASP ML, MITRE ATLAS, and NIST AI RMF
    entries touched by each option are named explicitly, not
-   hand-waved.[^owasp-ml][^atlas][^nist-rmf]
+   hand-waved.[^owasp-ml] [^atlas] [^nist-rmf]
 
 ---
 
@@ -236,7 +236,7 @@ Score each row 0 / 1 / 2.
 | Exit cost | "We can leave anytime" | Honest estimate of migration work in engineer-months | Names specific data-gravity risks |
 | Sensitivity | Single-point answer | At least one assumption stress-tested | Flipping-the-decision assumptions explicitly enumerated |
 | Re-evaluation | No trigger | Date + at least one signal | Multiple signals mapped to the axes they would move |
-| Governance mapping | Security hand-wave | OWASP ML / ATLAS / NIST AI RMF entries named per option[^owasp-ml][^atlas][^nist-rmf] | Also names residual risk under each option |
+| Governance mapping | Security hand-wave | OWASP ML / ATLAS / NIST AI RMF entries named per option[^owasp-ml] [^atlas] [^nist-rmf] | Also names residual risk under each option |
 
 Pass bar: ≥ 12 / 16, no 0 in Transparent scoring, TCO, or
 Re-evaluation.

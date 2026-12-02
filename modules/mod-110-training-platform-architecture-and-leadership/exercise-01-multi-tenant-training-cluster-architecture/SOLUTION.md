@@ -33,7 +33,7 @@ anchors that cover them:
 
 - **Cross-tenant data access** — OWASP Machine Learning Security
   Top 10 (data-poisoning, model-inversion surfaces) and MITRE ATLAS
-  (training-data and model-file tampering techniques).[^owasp-ml][^atlas]
+  (training-data and model-file tampering techniques).[^owasp-ml] [^atlas]
 - **Model-weight tampering** — NIST AI RMF `Manage` function on
   training-artefact integrity.[^nist-rmf]
 - **Capacity abuse / noisy neighbour** — covered by the quota
@@ -68,7 +68,7 @@ the design is portable.
 | Axis | SLURM primitive | Kubernetes primitive | What tenants must not be able to do |
 |---|---|---|---|
 | Identity | account / association[^slurm-acct] | Namespace + ServiceAccount[^k8s-ns] | Submit jobs under another tenant's identity |
-| Compute quota | `GrpTRES`, `MaxTRES`, QoS[^slurm-qos] | Kueue `ClusterQueue` + `LocalQueue` + `WorkloadPriorityClass`[^kueue-cq][^kueue-prio] | Exceed guaranteed quota without being borrowable / preemptable |
+| Compute quota | `GrpTRES`, `MaxTRES`, QoS[^slurm-qos] | Kueue `ClusterQueue` + `LocalQueue` + `WorkloadPriorityClass`[^kueue-cq] [^kueue-prio] | Exceed guaranteed quota without being borrowable / preemptable |
 | Network | Fabric-level — usually shared; RoCE PFC tuned once per cluster[^nccl] | CNI + NetworkPolicy; shared RDMA device plug-in[^k8s-netpol] | Snoop other tenants' RDMA traffic; drive PFC storms (`mod-105` ex-03) |
 | Storage (hot) | POSIX ownership + ACLs; tenant subtrees on the parallel FS[^posix-acls] | CSI volumes scoped per namespace; subtree mounts | Read another tenant's dataset shards or checkpoints |
 | Storage (cold / S3) | IAM policies on the bucket; one bucket per tenant | Same | Cross-tenant S3 reads or deletes |
@@ -170,7 +170,7 @@ covers each:
 |---|---|---|
 | Cross-tenant dataset read | OWASP ML Top 10 — data poisoning upstream + confidentiality downstream;[^owasp-ml] ATLAS "access the training data" techniques[^atlas] | POSIX ACLs + per-tenant S3 buckets + IdP-scoped RBAC. No shared read mount by default. |
 | Checkpoint / weight tampering | NIST AI RMF `Manage` on training artefacts;[^nist-rmf] ATLAS TTPs on model file tampering[^atlas] | Checkpoint integrity hash in the run manifest (`mod-108` ex-04); S3 object-lock on the archival copy; writes to another tenant's checkpoint path denied at the FS layer. |
-| Noisy-neighbour abuse | OWASP ML — model DoS; NIST AI RMF `Govern` on allocation policy[^owasp-ml][^nist-rmf] | Quota + borrowing cap + preemption contract from `mod-104` ex-05; fair-share with 7-day decay; starvation alarm. |
+| Noisy-neighbour abuse | OWASP ML — model DoS; NIST AI RMF `Govern` on allocation policy[^owasp-ml] [^nist-rmf] | Quota + borrowing cap + preemption contract from `mod-104` ex-05; fair-share with 7-day decay; starvation alarm. |
 
 The design must say **what is explicitly out of scope** and why:
 
@@ -290,7 +290,7 @@ Score each row 0 / 1 / 2.
 | Storage isolation | One shared filesystem, "trust tenants" | Per-tenant subtrees + per-tenant S3 buckets | Also opt-in shared-dataset path with provenance manifest |
 | Network stance | Claims full isolation on shared RDMA | Explicitly names the fabric as a shared trust domain and the compensating control | Also names the fabric-storm risk from `mod-105` ex-03 |
 | Observability | "Grafana works" | Platform dashboard + tenant-scoped dashboards + logs scoped by tenant | Also cost attribution reconciled against `sreport` / DCGM |
-| Governance surfaces | None listed | Three surfaces each tied to OWASP ML / ATLAS / NIST AI RMF[^owasp-ml][^atlas][^nist-rmf] | Also names what is explicitly out of scope and why |
+| Governance surfaces | None listed | Three surfaces each tied to OWASP ML / ATLAS / NIST AI RMF[^owasp-ml] [^atlas] [^nist-rmf] | Also names what is explicitly out of scope and why |
 | Roll-out plan | Big-bang launch | Phased with exit criteria per phase | Each phase has a measurable re-visit trigger |
 | Honesty | Over-claims isolation | Names at least one accepted limitation | Explicitly flags what would change the design |
 
