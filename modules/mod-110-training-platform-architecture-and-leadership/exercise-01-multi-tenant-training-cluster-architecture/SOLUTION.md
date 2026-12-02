@@ -151,12 +151,25 @@ themselves.
   utilisation, queue depths per tenant, preemption rate, fabric
   errors (`ibdiagnet`, port counters), goodput over 24 h.
 - **Per-tenant dashboards.** Each tenant gets a provisioned Grafana
-  org / folder scoped to their namespace or SLURM account. Loss
-  curves, step time, MFU, DCGM counters filtered by their job IDs,
-  cost-to-date for the current month.
+  org scoped to their namespace or SLURM account. Loss curves, step
+  time, MFU, DCGM counters filtered by their job IDs, cost-to-date
+  for the current month.
+- **Isolation at the data-source boundary, not the dashboard.**
+  Grafana folder / dashboard permissions only hide panels; a Viewer
+  can still issue arbitrary PromQL / LogQL against any data source
+  they can reach, so dashboard-level filtering is **not** a tenancy
+  control. The design uses multi-tenant backends (Grafana Mimir for
+  metrics, Loki in multi-tenant mode for logs) where every request
+  carries an `X-Scope-OrgID` header set from the tenant's Grafana
+  org, and the gateway rewrites or rejects requests that omit or
+  spoof it. Each tenant's Grafana org is provisioned with its own
+  data-source entry pinned to that tenant ID; the shared Prometheus
+  / Loki data source is available only inside the platform-SRE org.
 - **Logs.** Central log aggregator (Loki, OpenSearch) with tenant
-  label mandatory on every log line. Grafana query permissions
-  enforce "you see your tenant's logs."
+  label mandatory on every log line; Loki multi-tenant mode enforces
+  the label at ingest and read — the gateway drops any read without
+  a matching `X-Scope-OrgID`, so "you see your tenant's logs" is
+  enforced by the data source, not by Grafana.
 - **Cost attribution.** Monthly roll-up: `sreport` (SLURM) and
   Kueue-metrics + DCGM-hours (K8s) → GPU-hours → dollars using the
   rates from `mod-109` exercise-02.
@@ -228,6 +241,23 @@ Why these choices over the obvious alternatives:
   are typically better served by picking one. The worked example
   shows both because the exercise asks the learner to be able to
   map the policy either way.
+- **Exclusive GPU ownership between the two schedulers.** slurmd
+  and kubelet are not allowed to co-schedule the same GPU — without
+  a single arbiter, each scheduler's node-local view of free GPUs
+  can drift and double-allocate, which nullifies the tenant quotas
+  and preemption contract in §2.3. The worked example statically
+  partitions the fleet: every GPU node carries an `owner=slurm` or
+  `owner=k8s` label, slurmd runs only on `owner=slurm` nodes, the
+  kubelet is cordoned (or absent) on them, and vice versa. Moving a
+  node between pools requires draining its current owner (SLURM
+  `scontrol update NodeName=... State=DRAIN` or `kubectl drain`),
+  flipping the label, and restarting the other scheduler's agent;
+  the handoff is an operator action, not an auto-balancer. Sharing
+  a single GPU node between both schedulers simultaneously is
+  explicitly out of scope — it would require an external
+  resource-ownership broker (e.g., a cgroup/MIG-slice daemon that
+  leases devices to one scheduler at a time), which this design
+  does not take on.
 - **Namespaces as the tenant primitive on K8s.** Kueue cohorts and
   `ClusterQueue` consume namespaces naturally,[^kueue-cq] and most
   CNIs and CSIs scope cleanly to them.

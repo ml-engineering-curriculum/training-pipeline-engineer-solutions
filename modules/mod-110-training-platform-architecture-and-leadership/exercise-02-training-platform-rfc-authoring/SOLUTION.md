@@ -259,10 +259,22 @@ the lifecycle-to-S3 hook so tenant code does not have to.
   `checkpoint.policy = dcp` (default `dcp` after Phase 2 below;
   `legacy` removed after Phase 3); `checkpoint.cadence_steps`;
   `checkpoint.s3_retention_hours`.
-- **Lifecycle job:** a cluster-scoped cronjob reads each tenant's
-  hot-tier subtree, hashes every new checkpoint, pushes to S3,
-  writes the manifest, verifies the round-trip hash, and records
-  the result in the run logbook (`mod-108` exercise-04 format).
+- **Lifecycle job:** a cluster-scoped cronjob archives checkpoints
+  from each tenant's hot-tier subtree, but **only after the DCP
+  async-save has finished**. Because `dcp.async_save` returns a
+  future that resolves on a background thread, the on-disk
+  directory is only well-formed once that future completes — a
+  naive copy-every-new-directory job can and will race it and ship
+  a partial shard set. The `platform.checkpoint` wrapper therefore
+  awaits the future on the save rank and atomically writes a
+  `COMPLETE` sentinel (containing the sharded-file inventory and
+  the expected `sha256` per shard) into the checkpoint directory;
+  the cronjob skips any directory without a `COMPLETE` sentinel,
+  and verifies the archived copy against the inventory in that
+  sentinel (not just a round-trip hash of whatever it happened to
+  copy). Only after that verification does it push to S3, write
+  the manifest, and record the result in the run logbook
+  (`mod-108` exercise-04 format).
 - **Metrics:** `checkpoint_save_duration_seconds` (rank P99),
   `checkpoint_s3_lag_seconds`, `checkpoint_hash_mismatch_total`
   (should be 0). Alerts configured per `mod-108` exercise-01.
