@@ -404,11 +404,14 @@ def disarm(state):
 
 ```python
 # One-step loss (or gradient) spike at INJECT_START.
-# Multiplies the loss by 8× for one step, then releases.
+# Multiplies the loss by 8× for one step, then releases. Injector.step()
+# already gates on `step >= start_step`, so the first call to apply() is
+# the trigger — remember that step and fire once.
 def apply(state, step, target_rank):
-    if step == state.get("start", -1) + 0 and not state.get("fired"):
-        state["fired"] = True
+    if "start" not in state:
         state["start"] = step
+    if step == state["start"] and not state.get("fired"):
+        state["fired"] = True
         return {"loss_mult": 8.0}
     return {"loss_mult": 1.0}
 
@@ -613,8 +616,10 @@ abs(train_loss_per_rank - avg(train_loss_per_rank) by (run_id))
 If true for one rank and `< 0.01` (i.e. not a NaN), proceed. Otherwise
 check signature 4 (straggler) first.
 
-Authoritative check (cross-rank weight hash all-reduce — expensive, do
-after the cheap check):
+Authoritative check (cross-rank weight hash all-gather — expensive, do
+after the cheap check). XOR is NOT a valid agreement test (e.g. hashes
+`[a, a, b, b]` XOR to zero despite disagreeing); gather every rank's
+hash and compare for exact equality:
 
 ```python
 import hashlib, torch
@@ -624,9 +629,14 @@ with torch.no_grad():
         p.detach().contiguous().cpu().numpy().tobytes()
         for n, p in model.named_parameters() if "layers.0" in n)
     h = int(hashlib.sha256(slice_bytes).hexdigest(), 16) & ((1 << 63) - 1)
-t = torch.tensor([h], dtype=torch.int64, device="cuda")
-dist.all_reduce(t, op=dist.ReduceOp.BXOR)
-# t.item() == 0 means every rank agrees; non-zero means SDC.
+local = torch.tensor([h], dtype=torch.int64, device="cuda")
+world = dist.get_world_size()
+gathered = [torch.zeros_like(local) for _ in range(world)]
+dist.all_gather(gathered, local)
+hashes = [int(t.item()) for t in gathered]
+agrees = all(x == hashes[0] for x in hashes)
+# agrees == True means every rank holds the same weight hash; False
+# means SDC (print the per-rank hashes to identify the outlier).
 ```
 
 ## First response

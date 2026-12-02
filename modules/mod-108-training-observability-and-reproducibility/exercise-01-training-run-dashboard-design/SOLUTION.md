@@ -277,9 +277,13 @@ def parse_args():
 
 def main():
     args = parse_args()
-    dist.init_process_group("nccl" if torch.cuda.is_available() else "gloo")
+    use_nccl = torch.cuda.is_available()
+    dist.init_process_group("nccl" if use_nccl else "gloo")
     rank = dist.get_rank()
     world = dist.get_world_size()
+    if use_nccl:
+        torch.cuda.set_device(rank % torch.cuda.device_count())
+    reduce_device = "cuda" if use_nccl else "cpu"
 
     emitter = Emitter(args.run_id)
     emitter.start()
@@ -312,7 +316,9 @@ def main():
             loss_val *= 0.999  # too small to see on the global scalar
 
         # Reduce the per-rank step-time scalar; rank 0 publishes aggregates.
-        per_rank = torch.tensor([step_time_ms], device="cpu")
+        # Tensor device must match the process-group backend (NCCL requires
+        # CUDA tensors; gloo accepts CPU).
+        per_rank = torch.tensor([step_time_ms], device=reduce_device)
         agg = emitter.reduce_rank0(per_rank)
         if rank == 0:
             emitter.set_gauge("train_loss", loss_val)

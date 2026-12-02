@@ -318,9 +318,12 @@ Usage (from the trainer):
 
     from repro_bundle import emit_bundle, verify_at_emit
 
+    # Every rank must enter emit_bundle(): it calls dist.gather_object()
+    # internally. Only rank 0 returns the bundle dict and writes to
+    # `output_uri`; nonzero ranks return None once the gather completes.
+    uri = f"s3://runs/{run_id}/bundle.json"
+    emit_bundle(run_id, uri, tier="loss_curve", config_path="...")
     if rank == 0:
-        uri = f"s3://runs/{run_id}/bundle.json"
-        emit_bundle(run_id, uri, tier="loss_curve", config_path="...")
         verify_at_emit(uri)
 
 Primary references:
@@ -619,13 +622,16 @@ def capture(tokenizer_path: str) -> dict:
         vocab_size = tk.get_vocab_size()
     except Exception:
         ids, vocab_size = [], None
+    # Serialize IDs as big-endian uint32 so vocabularies with IDs > 255
+    # hash deterministically; bytes(ids) would ValueError on real models.
+    ids_bytes = b"".join(int(i).to_bytes(4, "big", signed=False) for i in ids)
     return {
         "artifact_uri": tokenizer_path,
         "artifact_sha256": hashlib.sha256(raw).hexdigest(),
         "vocab_size": vocab_size,
         "test_vector": {
             "input": "The quick brown fox jumps over the lazy dog.",
-            "output_sha256": hashlib.sha256(bytes(ids)).hexdigest(),
+            "output_sha256": hashlib.sha256(ids_bytes).hexdigest(),
         },
     }
 ```
@@ -781,9 +787,11 @@ EXPECTED = {
 }
 
 TIER_BLOCKERS = {
-    "bitwise":    {"seed", "config", "dataset", "tokenizer", "framework", "container", "hardware"},
-    "loss_curve": {"seed", "config", "dataset", "tokenizer",
-                   "framework.torch_major", "framework.nccl_major", "container.digest"},
+    "bitwise":    {"seed", "config", "dataset", "tokenizer",
+                   "framework", "container", "hardware"},
+    # For loss_curve / recipe, the framework major-version check is derived
+    # from framework.torch and framework.nccl at diff time (see _classify).
+    "loss_curve": {"seed", "config", "dataset", "tokenizer", "container.digest"},
     "recipe":     {"config", "dataset", "tokenizer", "container.digest"},
 }
 
@@ -812,17 +820,23 @@ def _match(path: str, pat: str) -> bool:
     return all(p == "*" or p.isdigit() == t.isdigit() and (p == t or p == "*") for p, t in zip(pp, tp))
 
 
-def _classify(path: str, tier: str) -> str:
-    # path begins with the field name; a path is a "blocker for tier"
-    # if any segment is in TIER_BLOCKERS[tier].
-    top = path.split(".")[0]
-    blockers = TIER_BLOCKERS[tier]
-    if top in blockers:
-        return "BLOCKER"
-    # Framework minor-version bump is allowed for loss_curve / recipe.
-    if top == "framework" and tier != "bitwise":
-        if path == "framework.torch" or path.startswith("framework.canary_kernel_hash"):
-            return "WARN"
+def _major(v: Any) -> str:
+    return str(v).split(".", 1)[0] if v is not None else ""
+
+
+def _classify(path: str, tier: str, va: Any, vb: Any) -> str:
+    # A path is a BLOCKER for the tier if any configured blocker is equal
+    # to it OR is a proper dotted-prefix of it. Matching whole segments
+    # catches both top-level fields (e.g. "seed") and nested ones (e.g.
+    # "container.digest") without flagging unrelated leaves.
+    for b in TIER_BLOCKERS[tier]:
+        if path == b or path.startswith(b + "."):
+            return "BLOCKER"
+    # Framework major-version differences are blockers for every tier;
+    # minor/patch bumps downgrade to WARN for loss_curve / recipe.
+    if path in ("framework.torch", "framework.nccl"):
+        if _major(va) != _major(vb):
+            return "BLOCKER"
         return "WARN"
     return "WARN"
 
@@ -849,7 +863,7 @@ def main(argv=None):
         if _is_allowlisted(k):
             print(f"SKIP     {k}")
             continue
-        verdict = _classify(k, args.tier)
+        verdict = _classify(k, args.tier, va, vb)
         print(f"{verdict:8} {k}   a={va!r} b={vb!r}")
         if verdict == "BLOCKER":
             hard_fails += 1
