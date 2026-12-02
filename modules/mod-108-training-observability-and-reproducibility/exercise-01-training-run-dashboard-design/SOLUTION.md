@@ -740,7 +740,7 @@ Display only (no alert, read during triage):
 | GPU util is a distribution | Histogram or top-N, never `avg()`. | 1 |
 | Emitter real | `emitter.py` starts an HTTP server on rank 0; implements `reduce_rank0` via `all_reduce`, not all-gather + Python. | 2 |
 | Smoke test runs | `torchrun --nproc_per_node=2 train_smoke.py` emits for ≥100 steps; Prometheus scrapes. | 2 |
-| Signature injection | Each of `--inject divergence|spike|cliff|straggler|sdc` runs and the dashboard renders the corresponding shape; SDC is explicitly invisible on the Prometheus tier. | 3 |
+| Signature injection | Each of `--inject divergence\|spike\|cliff\|straggler\|sdc` runs and the dashboard renders the corresponding shape; SDC is explicitly invisible on the Prometheus tier. | 3 |
 | Design brief — goodput defense | Every included panel defended against the chapter-1 goodput question in one sentence. | 2 |
 | Design brief — omissions | ≥3 explicitly rejected panels listed with defense. | 1 |
 | Alert / display split | Alert set and display-only set explicitly named with trigger + action. | 2 |

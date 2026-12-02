@@ -1103,7 +1103,7 @@ is written to the bundle without an allow-list.
   server will not hold the bundle for the model registry's lifetime.
 - **Writing the bundle in place (`open(path, 'w')`).** A mid-emit
   crash leaves a half-written JSON file. Always write to a temp path
-  + rename; cloud storage needs the SDK's atomic-copy semantics.
+  and rename; cloud storage needs the SDK's atomic-copy semantics.
 - **Blind environment dump.** An unfiltered `os.environ` leaks API
   keys, OIDC tokens, GitHub PATs. The allow-list is deliberately
   small; expand only with a written case.
@@ -1118,7 +1118,7 @@ is written to the bundle without an allow-list.
   detector is the consumer; aligning the two tests is the whole point.
 - **Fictional "determinism" for tier 1.** True bitwise reproducibility
   requires cuDNN deterministic + `NCCL_ALGO` fixed + no TF32 on matmul
-  + identical hardware. Declaring `tier: "bitwise"` without that
+  and identical hardware. Declaring `tier: "bitwise"` without that
   configuration is a lie the bundle preserves.
 - **Running the emitter from every rank.** The hardware slices are
   per-rank (every rank knows its own GPU UUID); the write is per-run
@@ -1154,10 +1154,8 @@ is written to the bundle without an allow-list.
   consumer; chapter 7 for the metadata-store seam. Local module
   context only.
 
-[^pt-repro]: PyTorch reproducibility — https://pytorch.org/docs/stable/notes/randomness.html
 [^nccl-docs]: NVIDIA NCCL — https://docs.nvidia.com/deeplearning/nccl/
 [^cudnn-repro]: NVIDIA cuDNN developer guide — https://docs.nvidia.com/deeplearning/cudnn/developer-guide/index.html
-[^oci-spec]: OCI image specification — https://github.com/opencontainers/image-spec
 [^docker-inspect]: `docker inspect` — https://docs.docker.com/reference/cli/docker/image/inspect/
 [^crane]: `crane` — https://github.com/google/go-containerregistry/tree/main/cmd/crane
 [^acm-artifact]: ACM Artifact Review and Badging — https://www.acm.org/publications/policies/artifact-review-and-badging-current

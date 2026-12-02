@@ -18,7 +18,7 @@ The sources of truth for every decision below are:
 - NVIDIA Xid error reference for alert mapping.[^xid-ref]
 - Prometheus documentation for recording rules, alerting, and
   scrape-config semantics.[^prom-docs]
-- Grafana docs for the hardware-dashboard JSON and templating.[^grafana-docs][^grafana-templating]
+- Grafana docs for the hardware-dashboard JSON and templating.[^grafana-docs] [^grafana-templating]
 
 Nothing in the solution invents thresholds; where a number is cluster-
 specific, it is marked `<...>` and the learner replaces it from their
@@ -130,7 +130,7 @@ helm install kube-prom prometheus-community/kube-prometheus-stack \
 ```
 
 Load the Prometheus rules and dashboard via `kubectl create configmap`
-+ ServiceMonitor annotations (the `kube-prometheus-stack` chart's
+and ServiceMonitor annotations (the `kube-prometheus-stack` chart's
 standard pattern). Confirm `Status → Targets` shows `dcgm-exporter`
 as `UP` on every node.
 ```

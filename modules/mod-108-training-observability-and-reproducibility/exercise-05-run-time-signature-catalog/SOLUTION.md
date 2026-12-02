@@ -863,11 +863,6 @@ step.
   (straggler + SDC detection) for the first-response path; mod-105
   chapter 8 (fabric runbook). Local module context only.
 
-[^palm]: Chowdhery et al. PaLM — https://arxiv.org/abs/2204.02311
-[^llama3]: Grattafiori et al. Llama 3 — https://arxiv.org/abs/2407.21783
 [^opt]: Zhang et al. OPT — https://arxiv.org/abs/2205.01068
-[^opt-logbook]: OPT-175B Logbook — https://github.com/facebookresearch/metaseq/blob/main/projects/OPT/chronicles/OPT175B_Logbook.pdf
-[^dixit]: Dixit et al. SDC — https://arxiv.org/abs/2102.11245
-[^hochschild]: Hochschild et al. Cores that don't count — https://dl.acm.org/doi/10.1145/3458336.3465297
 [^dcgm-docs]: NVIDIA DCGM documentation — https://docs.nvidia.com/datacenter/dcgm/latest/
 [^xid-ref]: NVIDIA Xid error reference — https://docs.nvidia.com/deploy/xid-errors/
