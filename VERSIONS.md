@@ -1,5 +1,12 @@
 # Versions
 
+## 2026-12
+
+| Date | Work ID | Scope | Title |
+|---|---|---|---|
+| 2026-12-01 | `fill-mod-108-training-observability-and-reproducibility-solutions` | `mod-108-training-observability-and-reproducibility` | Fill mod-108-training-observability-and-reproducibility module exercise solutions |
+
+
 ## 2026-11
 
 | Date | Work ID | Scope | Title |
