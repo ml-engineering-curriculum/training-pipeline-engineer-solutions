@@ -1003,9 +1003,11 @@ curriculum and the PyTorch reproducibility notes.
 
 1. **Emit-before-step-0.** Every production run emits a
    reproducibility bundle before `step 1`. The trainer calls
-   `repro_bundle.emit_bundle` from rank 0 and `verify_at_emit` on the
-   written URI; failure of either terminates the run before GPU-hours
-   are spent.
+   `repro_bundle.emit_bundle` on **every** rank (it runs
+   `dist.gather_object` internally, so rank-0-only invocation
+   deadlocks) and then calls `verify_at_emit` on the written URI from
+   rank 0; failure of either terminates the run before GPU-hours are
+   spent.
 
 2. **Bundle URI on every checkpoint.** DCP checkpoints record the
    emitting bundle's URI in their sidecar metadata (`bundle_uri`
@@ -1059,9 +1061,11 @@ fields).
    dicts against synthetic inputs; `verify_at_emit` catches the three
    synthetic tampering cases.
 3. **Live emit.** With the exercise-3 training loop, call
-   `emit_bundle(...)` at rank 0 before step 1; confirm
-   `examples/bundle.example.json` is written atomically (no intermediate
-   file visible) and that `verify_at_emit` succeeds.
+   `emit_bundle(...)` from every rank before step 1 (the internal
+   `dist.gather_object` requires all ranks to participate); confirm
+   `examples/bundle.example.json` is written atomically by rank 0 (no
+   intermediate file visible) and that `verify_at_emit` succeeds on
+   rank 0.
 4. **Round-trip diff.** Emit two bundles from the same host +
    repository back-to-back. `bundle-diff --tier loss_curve` prints
    only `SKIP` rows (allow-listed fields) — the two bundles are
@@ -1134,10 +1138,12 @@ is written to the bundle without an allow-list.
   requires cuDNN deterministic + `NCCL_ALGO` fixed + no TF32 on matmul
   and identical hardware. Declaring `tier: "bitwise"` without that
   configuration is a lie the bundle preserves.
-- **Running the emitter from every rank.** The hardware slices are
-  per-rank (every rank knows its own GPU UUID); the write is per-run
-  (one authoritative JSON). Use `gather_object` to collect slices at
-  rank 0.
+- **Writing the bundle from every rank.** The hardware slices are
+  per-rank (every rank knows its own GPU UUID), so every rank *must*
+  enter `emit_bundle` to participate in `gather_object`; the inverse
+  pitfall — calling `emit_bundle` only from rank 0 — hangs on the
+  gather. But the write itself is per-run (one authoritative JSON):
+  rank 0 writes after the gather, nonzero ranks return.
 - **Bundle without `verify_at_emit`.** A silent emission bug is worse
   than a loud crash at step 0. The verify call is the only reason to
   trust a bundle on-disk.
