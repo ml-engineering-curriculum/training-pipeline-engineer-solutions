@@ -4,6 +4,7 @@
 
 | Date | Work ID | Scope | Title |
 |---|---|---|---|
+| 2026-12-01 | `fill-mod-108-training-observability-and-reproducibility-solutions` | `mod-108-training-observability-and-reproducibility` | Fill mod-108-training-observability-and-reproducibility module exercise solutions |
 | 2026-12-02 | `fill-mod-110-training-platform-architecture-and-leadership-solutions` | `mod-110-training-platform-architecture-and-leadership` | Fill mod-110-training-platform-architecture-and-leadership module exercise solutions |
 | 2026-12-01 | `fill-mod-109-cost-capacity-and-cluster-economics-solutions` | `mod-109-cost-capacity-and-cluster-economics` | Fill mod-109-cost-capacity-and-cluster-economics module exercise solutions |
 
