@@ -2,14 +2,14 @@
 
 ML Engineering Curriculum · Level 35 · [learning](https://github.com/ml-engineering-curriculum/training-pipeline-engineer-learning) · [solutions](https://github.com/ml-engineering-curriculum/training-pipeline-engineer-solutions)
 
-_Generated 2026-11-29 by `aicg org completeness`._
+_Generated 2026-12-06 by `aicg org completeness`._
 
-**Overall: 79%**
+**Overall: 94%**
 
 | | Progress | Count |
 |---|---|---|
 | Learning | `██████████` 100% | 10/10 modules complete |
-| Solutions | `██████░░░░` 59% | 30/51 exercises solved |
+| Solutions | `█████████░` 88% | 45/51 exercises solved |
 
 ## Modules
 
@@ -22,9 +22,9 @@ _Generated 2026-11-29 by `aicg org completeness`._
 | `mod-105-networking-storage-for-training` | ✅ Complete | 26,574 | 8 | 5 | — | 5/5 |
 | `mod-106-checkpointing-fault-tolerance-elastic-training` | ✅ Complete | 26,895 | 8 | 5 | — | 5/5 |
 | `mod-107-throughput-and-mfu-engineering` | ✅ Complete | 25,252 | 8 | 6 | — | 0/6 |
-| `mod-108-training-observability-and-reproducibility` | ✅ Complete | 27,044 | 7 | 5 | — | 0/5 |
-| `mod-109-cost-capacity-and-cluster-economics` | ✅ Complete | 28,683 | 7 | 5 | — | 0/5 |
-| `mod-110-training-platform-architecture-and-leadership` | ✅ Complete | 29,398 | 7 | 5 | — | 0/5 |
+| `mod-108-training-observability-and-reproducibility` | ✅ Complete | 27,044 | 7 | 5 | — | 5/5 |
+| `mod-109-cost-capacity-and-cluster-economics` | ✅ Complete | 28,683 | 7 | 5 | — | 5/5 |
+| `mod-110-training-platform-architecture-and-leadership` | ✅ Complete | 29,398 | 7 | 5 | — | 5/5 |
 
 ## How this is calculated
 
