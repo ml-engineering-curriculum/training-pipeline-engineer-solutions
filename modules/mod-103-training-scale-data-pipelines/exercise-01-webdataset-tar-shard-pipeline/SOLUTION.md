@@ -350,9 +350,9 @@ Pass bar: ≥ 10 / 14, with no 0 in "Saturation" or "Shuffle correctness".
 Primary — the WebDataset project itself:
 
 - Repository and README: <https://github.com/webdataset/webdataset>
-- Getting started / tutorial: <https://webdataset.github.io/webdataset/gettingstarted/>
-- API reference (`WebDataset`, `ShardWriter`, filters): <https://webdataset.github.io/webdataset/api/>
-- Multinode training guidance (`split_by_node`, `split_by_worker`): <https://webdataset.github.io/webdataset/multinode/>
+- Getting started / tutorial: <http://web.archive.org/web/20240813155235/https://webdataset.github.io/webdataset/gettingstarted/>
+- API reference (`WebDataset`, `ShardWriter`, filters): <http://web.archive.org/web/20240214233422/https://webdataset.github.io/webdataset/api/>
+- Multinode training guidance (`split_by_node`, `split_by_worker`): <http://web.archive.org/web/20240214233425/https://webdataset.github.io/webdataset/multinode/>
 
 Supporting:
 
@@ -376,9 +376,9 @@ added). Pin the version in your lab image and cite it before quoting any
 shuffle-buffer number.
 
 [wds-gh]: https://github.com/webdataset/webdataset
-[wds-start]: https://webdataset.github.io/webdataset/gettingstarted/
-[wds-api]: https://webdataset.github.io/webdataset/api/
+[wds-start]: http://web.archive.org/web/20240813155235/https://webdataset.github.io/webdataset/gettingstarted/
+[wds-api]: http://web.archive.org/web/20240214233422/https://webdataset.github.io/webdataset/api/
 
-[^wds-start]: WebDataset getting-started tutorial — <https://webdataset.github.io/webdataset/gettingstarted/>
+[^wds-start]: WebDataset getting-started tutorial — <http://web.archive.org/web/20240813155235/https://webdataset.github.io/webdataset/gettingstarted/>
 [^wds-bestpractices]: WebDataset README, "Best Practices" — <https://github.com/webdataset/webdataset#best-practices>
-[^wds-multinode]: WebDataset multinode guidance — <https://webdataset.github.io/webdataset/multinode/>
+[^wds-multinode]: WebDataset multinode guidance — <http://web.archive.org/web/20240214233425/https://webdataset.github.io/webdataset/multinode/>
