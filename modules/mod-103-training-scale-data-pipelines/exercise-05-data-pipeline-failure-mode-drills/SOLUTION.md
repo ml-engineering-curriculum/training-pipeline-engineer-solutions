@@ -231,7 +231,7 @@ Pass bar: ≥ 10 / 14, with no 0 in "Coverage" or "Detection controls".
 
 Loader-side docs (mirror those in the earlier exercises):
 
-- WebDataset — repository and docs: <https://github.com/webdataset/webdataset>, <https://webdataset.github.io/webdataset/>
+- WebDataset — repository and docs: <https://github.com/webdataset/webdataset>, <http://web.archive.org/web/20240910010432/https://webdataset.github.io/webdataset/>
 - MosaicML Streaming — `validate_hash`, `StreamingDataLoader` resume:
   <https://docs.mosaicml.com/projects/streaming/en/stable/getting_started/dataset_format.html>,
   <https://docs.mosaicml.com/projects/streaming/en/stable/distributed_training/fast_resumption.html>
