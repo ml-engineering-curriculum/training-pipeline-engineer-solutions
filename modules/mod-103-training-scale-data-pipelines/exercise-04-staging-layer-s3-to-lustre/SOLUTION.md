@@ -331,7 +331,7 @@ Loader-side docs (for the prefetch knobs referenced in §2.3):
 - MosaicML Streaming — `predownload`, `cache_limit`, `local`/`remote`:
   <https://docs.mosaicml.com/projects/streaming/en/stable/getting_started/dataset_format.html>
 - WebDataset — `pipe:` URL semantics and multinode shard splitting:
-  <https://webdataset.github.io/webdataset/multinode/>
+  <http://web.archive.org/web/20240214233425/https://webdataset.github.io/webdataset/multinode/>
 
 Governance anchors:
 
