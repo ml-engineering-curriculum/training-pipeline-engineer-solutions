@@ -492,6 +492,6 @@ is "the eng will notice" rather than a guard.
   usage on H100.[^fp8-hopper]
 
 [^amp]: PyTorch, `torch.amp` — https://pytorch.org/docs/stable/amp.html
-[^te-api]: NVIDIA, Transformer Engine Python API documentation — http://web.archive.org/web/20260904071659/https://docs.nvidia.com/deeplearning/transformer-engine/user-guide/api/pytorch.html
+[^te-api]: NVIDIA, Transformer Engine Python API documentation — http://web.archive.org/web/20260904071659/http://web.archive.org/web/20260904071659/https://docs.nvidia.com/deeplearning/transformer-engine/user-guide/api/pytorch.html
 [^fp8-wp]: Micikevicius et al. (NVIDIA / Arm / Intel), "FP8 Formats for Deep Learning", arXiv:2209.05433 — https://arxiv.org/abs/2209.05433
-[^fp8-hopper]: NVIDIA, "Using FP8 with Transformer Engine" tutorial — http://web.archive.org/web/20260808025915/https://docs.nvidia.com/deeplearning/transformer-engine/user-guide/examples/fp8_primer.html
+[^fp8-hopper]: NVIDIA, "Using FP8 with Transformer Engine" tutorial — http://web.archive.org/web/20260808025915/http://web.archive.org/web/20260808025915/https://docs.nvidia.com/deeplearning/transformer-engine/user-guide/examples/fp8_primer.html
